@@ -28,7 +28,15 @@ def fake_model(answer: str) -> FunctionModel:
 
 def test_citation_rule():
     searched, pages = ["search_materials"], {(2, 52)}
-    assert gate.check_answer("元の重みは固定します（第2回・PDF p.52）", searched, [], 2, pages)["citation"]
+    checks = gate.check_answer("元の重みは固定します（第2回・PDF p.52）", searched, [], 2, pages)
+    assert checks["citation"]
+    assert checks["cited_pages_retrieved"]
+    assert not gate.check_answer(
+        "元の重みは固定します（第2回・PDF p.51）", searched, [], 2, pages
+    )["cited_pages_retrieved"]
+    assert not gate.check_answer(
+        "第2回・PDF p.51, p.52 を参照", searched, [], 2, {(2, 51)}
+    )["cited_pages_retrieved"]
     assert gate.check_answer("第2回 PDF p.51, p.52 を参照", searched, [], 2, pages)["expected_lecture"]
     checks = gate.check_answer("元の重みは固定します。", searched, [], 2, pages)
     assert not checks["citation"] and not checks["expected_lecture"]
